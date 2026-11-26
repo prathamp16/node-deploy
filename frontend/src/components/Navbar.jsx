@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, ExternalLink, BookOpen } from 'lucide-react'
+import { Menu, X, ArrowUpRight, BookOpen } from 'lucide-react'
 import { useScrollspy } from '../hooks/useScrollspy'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { SITE_CONFIG } from '../config/site'
@@ -18,11 +18,11 @@ const sectionIds = ['overview', 'architecture', 'api-playground', 'deployment', 
 export default function Navbar({ onOpenDocs }) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const activeId = useScrollspy(sectionIds, 140)
+  const activeId = useScrollspy(sectionIds, 130)
   const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 36)
+    const handleScroll = () => setScrolled(window.scrollY > 24)
     handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
@@ -53,18 +53,15 @@ export default function Navbar({ onOpenDocs }) {
 
   return (
     <>
-      <motion.header
-        initial={prefersReducedMotion ? false : { y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 120, damping: 22 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
           scrolled
             ? 'bg-[#091326]/95 backdrop-blur-md border-b border-[#263754]'
-            : 'bg-transparent border-b border-transparent'
+            : 'bg-[#091326]/60 backdrop-blur-sm border-b border-transparent'
         }`}
       >
         <nav aria-label="Primary Navigation" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 md:h-20">
+          <div className="flex items-center justify-between h-16">
             {/* Wordmark */}
             <a
               href="#"
@@ -72,16 +69,15 @@ export default function Navbar({ onOpenDocs }) {
                 e.preventDefault()
                 window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
               }}
-              className="group inline-flex items-center gap-2.5 text-lg sm:text-xl font-bold tracking-tight text-[#FFF9EF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837] rounded-md px-1"
+              className="inline-flex items-center gap-2 text-base sm:text-lg font-bold tracking-[-0.02em] text-[#FFF9EF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837] rounded px-1"
             >
-              <span className="inline-block w-2 h-2 rounded-full bg-[#E31837] transition-transform group-hover:scale-125" />
               <span>
                 NODE<span className="text-[#E31837]">//</span>DEPLOY
               </span>
             </a>
 
-            {/* Desktop Nav */}
-            <div className="hidden lg:flex items-center gap-1">
+            {/* Desktop Nav Links */}
+            <div className="hidden lg:flex items-center gap-6">
               {navLinks.map((link) => {
                 const isActive = activeId === link.href
                 return (
@@ -89,107 +85,91 @@ export default function Navbar({ onOpenDocs }) {
                     key={link.href}
                     type="button"
                     onClick={() => scrollTo(link.href)}
-                    className={`relative px-3.5 py-2 rounded-lg text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837] ${
+                    className={`relative py-5 text-[13px] font-medium tracking-wide transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837] ${
                       isActive ? 'text-[#FFF9EF]' : 'text-[#A6A9B0] hover:text-[#F5EBD8]'
                     }`}
                   >
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-active-pill"
-                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-lg bg-[#101C36] border border-[#263754]"
-                        aria-hidden="true"
-                      />
-                    )}
+                    {link.label}
                     {isActive && (
                       <motion.span
                         layoutId="nav-active-underline"
-                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute left-3 right-3 -bottom-[1px] h-[2px] bg-[#E31837] rounded-full"
+                        transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#E31837]"
                         aria-hidden="true"
                       />
                     )}
-                    <span className="relative z-10">{link.label}</span>
                   </button>
                 )
               })}
             </div>
 
             {/* Right Actions */}
-            <div className="hidden lg:flex items-center gap-2.5">
+            <div className="hidden lg:flex items-center gap-3">
               {onOpenDocs && (
                 <button
                   type="button"
                   onClick={onOpenDocs}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider text-[#F5EBD8] bg-[#101C36] border border-[#263754] hover:border-[#F5EBD8]/50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837]"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono text-[#F5EBD8] border border-[#263754] hover:border-[#F5EBD8]/50 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837]"
                 >
-                  <BookOpen size={14} className="text-[#E31837]" />
-                  Docs Guide
+                  <BookOpen size={13} className="text-[#E31837]" />
+                  Runbook
                 </button>
               )}
               <a
                 href={SITE_CONFIG.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#E31837] text-[#FFF9EF] text-sm font-medium hover:bg-[#c81530] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5EBD8]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#E31837] text-[#FFF9EF] text-xs font-semibold tracking-wide hover:bg-[#c81530] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5EBD8]"
               >
                 GitHub
-                <ExternalLink size={14} />
+                <ArrowUpRight size={14} />
               </a>
             </div>
 
-            {/* Mobile menu button */}
+            {/* Mobile Menu Toggle */}
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="lg:hidden p-2 rounded-lg border border-[#263754] bg-[#101C36] text-[#F5EBD8] hover:border-[#E31837] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837]"
+              className="lg:hidden p-2 rounded-md border border-[#263754] text-[#F5EBD8] hover:border-[#E31837] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837]"
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
             >
-              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </nav>
-      </motion.header>
+      </header>
 
-      {/* Mobile Drawer Overlay */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
-            className="fixed inset-0 z-40 bg-[#091326]/98 backdrop-blur-md lg:hidden flex flex-col justify-between pt-24 pb-10 px-6"
+            transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
+            className="fixed inset-0 z-40 bg-[#091326] lg:hidden flex flex-col justify-between pt-20 pb-8 px-6 border-t border-[#263754]"
           >
-            <div className="space-y-2">
-              <div className="text-xs font-mono uppercase tracking-[0.2em] text-[#A6A9B0] mb-4">
-                Navigation
-              </div>
+            <div className="divide-y divide-[#263754] border-y border-[#263754]">
               {navLinks.map((link, i) => {
                 const isActive = activeId === link.href
                 return (
-                  <motion.button
+                  <button
                     key={link.href}
                     type="button"
-                    initial={prefersReducedMotion ? false : { opacity: 0, x: -24 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.06, type: 'spring', stiffness: 160, damping: 22 }}
                     onClick={() => scrollTo(link.href)}
-                    className={`w-full flex items-center justify-between px-4 py-3.5 rounded-xl border text-left transition-colors ${
-                      isActive
-                        ? 'bg-[#101C36] border-[#E31837] text-[#FFF9EF]'
-                        : 'bg-[#101C36]/60 border-[#263754] text-[#F5EBD8] hover:border-[#F5EBD8]/40'
+                    className={`w-full flex items-center justify-between py-4 text-left transition-colors ${
+                      isActive ? 'text-[#FFF9EF]' : 'text-[#A6A9B0]'
                     }`}
                   >
-                    <span className="text-lg font-semibold">{link.label}</span>
+                    <span className="text-lg font-semibold tracking-tight">{link.label}</span>
                     <span className="text-xs font-mono text-[#E31837]">0{i + 1}</span>
-                  </motion.button>
+                  </button>
                 )
               })}
             </div>
 
-            <div className="space-y-3 pt-6 border-t border-[#263754]">
+            <div className="space-y-3 pt-6">
               {onOpenDocs && (
                 <button
                   type="button"
@@ -197,20 +177,20 @@ export default function Navbar({ onOpenDocs }) {
                     setMobileOpen(false)
                     onOpenDocs()
                   }}
-                  className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#263754] bg-[#101C36] text-[#F5EBD8] font-medium"
+                  className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-md border border-[#263754] bg-[#101C36] text-[#F5EBD8] text-sm font-medium"
                 >
-                  <BookOpen size={16} className="text-[#E31837]" />
-                  Open Full Setup Guide
+                  <BookOpen size={15} className="text-[#E31837]" />
+                  Open Operations Runbook
                 </button>
               )}
               <a
                 href={SITE_CONFIG.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#E31837] text-[#FFF9EF] font-medium"
+                className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-[#E31837] text-[#FFF9EF] text-sm font-semibold"
               >
                 View GitHub Repository
-                <ExternalLink size={16} />
+                <ArrowUpRight size={15} />
               </a>
             </div>
           </motion.div>

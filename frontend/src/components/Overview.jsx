@@ -1,58 +1,47 @@
 import { motion } from 'framer-motion'
 import { Server, Container, GitBranch, Cloud, Shield } from 'lucide-react'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import SectionHeader from './ui/SectionHeader'
 
-const overviewItems = [
+const subsystems = [
   {
     index: '01',
     icon: Server,
     title: 'Node.js Service',
+    tag: 'Express.js',
     description:
-      'Express.js REST service exposing a public GET / endpoint and a credential-gated GET /secret endpoint backed by HTTP Basic Authentication and constant-time checks.',
-    label: 'Node.js · Express',
-    spec: 'GET / · GET /secret · /health',
-    span: 'lg:col-span-3',
+      'Exposes a public GET / endpoint returning Hello, world! and a credential-protected GET /secret endpoint backed by HTTP Basic Authentication and constant-time digest verification.',
   },
   {
     index: '02',
     icon: Container,
     title: 'Docker Containerization',
+    tag: 'Multi-Stage Alpine',
     description:
-      'Multi-stage Dockerfile compiling the frontend cleanly before copying only production dependencies and built artifacts into a minimal non-root Alpine image.',
-    label: 'Docker · Alpine',
-    spec: 'Non-root appuser · .dockerignore',
-    span: 'lg:col-span-3',
+      'Compiles frontend assets in Stage 1, installs production-only Node dependencies in Stage 2, and executes under an unprivileged appuser with .env excluded.',
   },
   {
     index: '03',
     icon: GitBranch,
     title: 'GitHub Actions CI/CD',
+    tag: 'Automated Pipeline',
     description:
-      'Push-to-main automation building tagged container images with Buildx caching, publishing to GHCR, and rolling out zero-downtime restarts over SSH.',
-    label: 'GitHub Actions',
-    spec: 'build → ghcr.io → ssh deploy',
-    span: 'lg:col-span-2',
+      'On every push to main, builds and caches the image with Buildx, publishes SHA and latest tags to GHCR, and rolls out updates over SSH.',
   },
   {
     index: '04',
     icon: Cloud,
     title: 'Google Cloud Deployment',
+    tag: 'Compute Engine',
     description:
-      'Containerized runtime deployed onto a Google Cloud Compute Engine Ubuntu VM with automated restart policies and live HTTP health verification.',
-    label: 'GCP Compute Engine',
-    spec: 'Ubuntu LTS · Port 3000',
-    span: 'lg:col-span-2',
+      'Runs the containerized service on an Ubuntu Linux VM with automatic restart policies and post-deploy /health verification on port 3000.',
   },
   {
     index: '05',
     icon: Shield,
     title: 'Secrets Management',
+    tag: 'Zero-Leak Policy',
     description:
-      'Strict isolation of USERNAME, PASSWORD, and SECRET_MESSAGE via .env exclusions and encrypted GitHub Actions Secrets injected solely at container runtime.',
-    label: 'Security · Secrets',
-    spec: 'Zero Secrets in Repo/Image',
-    span: 'lg:col-span-2',
+      'Keeps USERNAME, PASSWORD, and SECRET_MESSAGE out of Git history, frontend bundles, and Docker image layers — injecting them strictly at runtime.',
   },
 ]
 
@@ -60,66 +49,68 @@ export default function Overview() {
   const prefersReducedMotion = useReducedMotion()
 
   return (
-    <section id="overview" className="py-20 md:py-28 relative bg-[#091326]">
+    <section id="overview" className="py-20 md:py-28 bg-[#F5EBD8] text-[#101C36]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeader
-          index="01"
-          eyebrow="Overview"
-          title="Engineered for Production Delivery"
-          subtitle="Five core subsystems working in unison from local commit to hardened cloud execution."
-        />
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Sticky Editorial Column */}
+          <div className="lg:col-span-4 lg:sticky lg:top-28">
+            <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#E31837] font-semibold mb-3">
+              01 — System Overview
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#101C36] leading-tight mb-4">
+              Five subsystems. One cohesive delivery pipeline.
+            </h2>
+            <p className="text-sm sm:text-base text-[#101C36]/75 leading-relaxed">
+              Every layer is intentionally scoped so local development, container builds, and cloud execution stay predictable and auditable.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5">
-          {overviewItems.map((item, i) => {
-            const Icon = item.icon
-            return (
-              <motion.article
-                key={item.title}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  delay: i * 0.08,
-                  type: 'spring',
-                  stiffness: 110,
-                  damping: 22,
-                }}
-                whileHover={prefersReducedMotion ? undefined : { y: -4 }}
-                className={`group relative flex flex-col justify-between p-6 md:p-8 rounded-2xl bg-[#101C36] border border-[#263754] hover:border-[#E31837]/60 transition-colors duration-300 ${item.span}`}
-              >
-                {/* Top Ferrari Red Hairline Hover Accent */}
-                <div
-                  className="absolute top-0 left-6 right-6 h-[2px] bg-[#E31837] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left rounded-full"
-                  aria-hidden="true"
-                />
+          {/* Right Hairline-Divided Architectural Ledger */}
+          <div className="lg:col-span-8 border-t border-[#101C36]/20 divide-y divide-[#101C36]/15">
+            {subsystems.map((item, i) => {
+              const Icon = item.icon
+              return (
+                <motion.article
+                  key={item.title}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    delay: i * 0.05,
+                    duration: 0.38,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="group relative py-6 sm:py-7 pl-4 sm:pl-5 transition-colors hover:bg-[#FFF9EF]/70"
+                >
+                  {/* Crisp left Ferrari-red indicator on hover */}
+                  <span
+                    className="absolute left-0 top-6 bottom-6 w-[2px] bg-[#E31837] scale-y-0 group-hover:scale-y-100 transition-transform duration-200 origin-top"
+                    aria-hidden="true"
+                  />
 
-                <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="w-12 h-12 rounded-xl bg-[#091326] border border-[#263754] group-hover:border-[#E31837]/50 flex items-center justify-center transition-colors">
-                      <Icon className="text-[#E31837]" size={22} />
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-2">
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-xs font-bold text-[#E31837] tabular-nums">
+                        {item.index}
+                      </span>
+                      <Icon size={18} className="text-[#101C36]" />
+                      <h3 className="text-lg sm:text-xl font-bold tracking-tight text-[#101C36]">
+                        {item.title}
+                      </h3>
                     </div>
-                    <span className="font-mono text-xs font-semibold text-[#A6A9B0] tracking-widest">
-                      {item.index}
+
+                    <span className="inline-flex self-start px-2.5 py-0.5 rounded border border-[#101C36]/20 bg-[#FFF9EF] font-mono text-[11px] font-medium text-[#101C36]">
+                      {item.tag}
                     </span>
                   </div>
 
-                  <h3 className="text-xl font-bold text-[#FFF9EF] mb-3 tracking-tight">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm sm:text-[15px] text-[#A6A9B0] leading-relaxed mb-6">
+                  <p className="text-sm sm:text-[15px] text-[#101C36]/80 leading-relaxed sm:pl-9 max-w-2xl">
                     {item.description}
                   </p>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[#263754]">
-                  <span className="inline-flex px-3 py-1 rounded-md bg-[#263754] text-[#F5EBD8] text-xs font-medium">
-                    {item.label}
-                  </span>
-                  <span className="text-[11px] font-mono text-[#A6A9B0]">{item.spec}</span>
-                </div>
-              </motion.article>
-            )
-          })}
+                </motion.article>
+              )
+            })}
+          </div>
         </div>
       </div>
     </section>

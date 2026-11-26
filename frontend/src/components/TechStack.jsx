@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import SectionHeader from './ui/SectionHeader'
 import {
   NodeJsLogo,
   ExpressLogo,
@@ -25,7 +24,7 @@ const technologies = [
     icon: ExpressLogo,
     name: 'Express.js',
     category: 'Framework',
-    role: 'Minimalist routing layer handling /, /secret, /health, and SPA assets.',
+    role: 'Routing layer handling /, /secret, /health, and SPA assets.',
   },
   {
     icon: DockerLogo,
@@ -37,7 +36,7 @@ const technologies = [
     icon: GitHubLogo,
     name: 'GitHub',
     category: 'Source Control',
-    role: 'Repository hosting, branch protection, and encrypted secrets store.',
+    role: 'Repository hosting, branch protection, and encrypted secrets.',
   },
   {
     icon: GitHubActionsLogo,
@@ -49,31 +48,31 @@ const technologies = [
     icon: GhcrLogo,
     name: 'GitHub Container Registry',
     category: 'Registry',
-    role: 'OCI image registry storing SHA-tagged and latest container builds.',
+    role: 'OCI image registry storing SHA-tagged and latest builds.',
   },
   {
     icon: GcpLogo,
     name: 'Google Cloud Platform',
     category: 'Cloud',
-    role: 'Production cloud platform hosting virtualized compute workloads.',
+    role: 'Cloud platform hosting virtualized compute workloads.',
   },
   {
     icon: ComputeEngineLogo,
     name: 'Compute Engine',
     category: 'Infrastructure',
-    role: 'Dedicated VM instance running the containerized Node.js service.',
+    role: 'Dedicated VM instance running the containerized service.',
   },
   {
     icon: UbuntuLogo,
     name: 'Ubuntu Linux',
     category: 'Operating System',
-    role: 'Hardened LTS Linux host running the Docker daemon and firewall.',
+    role: 'LTS Linux host running Docker Engine and host firewall.',
   },
   {
     icon: SshLogo,
     name: 'SSH',
-    category: 'Deployment Transport',
-    role: 'Key-authenticated encrypted channel for automated container rollouts.',
+    category: 'Transport',
+    role: 'Key-authenticated channel for automated container rollouts.',
   },
 ]
 
@@ -81,46 +80,44 @@ export default function TechStack() {
   const prefersReducedMotion = useReducedMotion()
 
   return (
-    <section id="tech-stack" className="py-20 md:py-28 relative bg-[#091326]">
+    <section id="tech-stack" className="py-20 md:py-28 bg-[#F5EBD8] text-[#101C36]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeader
-          index="05"
-          eyebrow="Technology Stack"
-          title="Built on Proven Infrastructure"
-          subtitle="Every layer chosen for operational clarity, minimal footprint, and deterministic cloud execution."
-        />
+        <div className="max-w-2xl mb-12">
+          <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#E31837] font-semibold mb-3">
+            05 — Technology Stack
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#101C36] mb-3">
+            Production Toolchain
+          </h2>
+          <p className="text-sm sm:text-base text-[#101C36]/75 leading-relaxed">
+            Ten focused technologies chosen for operational clarity, minimal footprint, and deterministic cloud execution.
+          </p>
+        </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        {/* Hairline 5x2 Swiss Specification Matrix */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 border-t border-l border-[#101C36]/15">
           {technologies.map((tech, i) => {
             const Icon = tech.icon
             return (
               <motion.div
                 key={tech.name}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                whileInView={{ opacity: 1 }}
                 viewport={{ once: true, amount: 0.15 }}
-                transition={{
-                  delay: i * 0.04,
-                  type: 'spring',
-                  stiffness: 120,
-                  damping: 22,
-                }}
-                whileHover={prefersReducedMotion ? undefined : { y: -4 }}
-                className="group p-5 rounded-2xl bg-[#101C36] border border-[#263754] hover:border-[#E31837]/50 transition-colors flex flex-col justify-between"
+                transition={{ delay: i * 0.03, duration: 0.35 }}
+                className="group p-5 sm:p-6 border-r border-b border-[#101C36]/15 bg-[#F5EBD8] hover:bg-[#FFF9EF] transition-colors flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-11 h-11 rounded-xl bg-[#091326] border border-[#263754] group-hover:border-[#E31837]/40 flex items-center justify-center text-[#F5EBD8] group-hover:text-[#E31837] transition-colors">
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#A6A9B0]">
+                  <div className="flex items-center justify-between mb-6">
+                    <Icon className="w-6 h-6 text-[#101C36] group-hover:text-[#E31837] transition-colors" />
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#101C36]/60">
                       {tech.category}
                     </span>
                   </div>
-                  <h3 className="font-bold text-[#FFF9EF] text-sm sm:text-base mb-1.5">
+                  <h3 className="font-bold text-[#101C36] text-sm sm:text-base mb-1.5">
                     {tech.name}
                   </h3>
-                  <p className="text-xs text-[#A6A9B0] leading-relaxed">{tech.role}</p>
+                  <p className="text-xs text-[#101C36]/75 leading-relaxed">{tech.role}</p>
                 </div>
               </motion.div>
             )

@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { BookOpen, Terminal, Container, CloudCog, ArrowUpRight } from 'lucide-react'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import SectionHeader from './ui/SectionHeader'
 import MagneticButton from './ui/MagneticButton'
 
 const tabs = [
@@ -44,78 +43,85 @@ export default function DocumentationSection({ onOpenDocs }) {
   const current = tabs.find((t) => t.id === activeTab) || tabs[0]
 
   return (
-    <section id="documentation" className="py-20 md:py-28 relative bg-[#091326]">
+    <section id="documentation" className="py-20 md:py-28 bg-[#091326]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeader
-          index="07"
-          eyebrow="Documentation"
-          title="Technical Reference & Runbook"
-          subtitle="Clear specifications for local setup, containerization, and GCP Compute Engine deployment."
-        />
-
-        <div className="rounded-2xl border border-[#263754] bg-[#101C36] overflow-hidden">
-          {/* Tab Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-4 border-b border-[#263754] bg-[#091326]/60">
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Documentation topics">
-              {tabs.map((tab) => {
-                const Icon = tab.icon
-                const isSelected = tab.id === activeTab
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837] ${
-                      isSelected ? 'text-[#FFF9EF]' : 'text-[#A6A9B0] hover:text-[#F5EBD8]'
-                    }`}
-                  >
-                    {isSelected && (
-                      <motion.span
-                        layoutId="docs-tab-pill"
-                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                        className="absolute inset-0 rounded-lg bg-[#263754] border border-[#E31837]/50"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <Icon size={15} className="relative z-10 text-[#E31837]" />
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                )
-              })}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div className="max-w-2xl">
+            <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#E31837] font-semibold mb-3">
+              07 — Documentation
             </div>
-
-            <MagneticButton
-              type="button"
-              onClick={onOpenDocs}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#E31837] text-[#FFF9EF] text-xs font-semibold hover:bg-[#c81530] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5EBD8]"
-            >
-              <BookOpen size={14} />
-              Open Full Setup Drawer
-              <ArrowUpRight size={14} />
-            </MagneticButton>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#FFF9EF] mb-3">
+              Technical Reference &amp; Runbook
+            </h2>
+            <p className="text-sm sm:text-base text-[#A6A9B0] leading-relaxed">
+              Specifications for local development, Docker builds, and GCP Compute Engine deployment.
+            </p>
           </div>
 
-          {/* Tab Panel */}
+          <MagneticButton
+            type="button"
+            onClick={onOpenDocs}
+            className="inline-flex self-start items-center gap-2 px-4 py-2.5 rounded-md bg-[#E31837] text-[#FFF9EF] text-xs font-semibold hover:bg-[#c81530] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5EBD8]"
+          >
+            <BookOpen size={14} />
+            Open Full Setup Drawer
+            <ArrowUpRight size={14} />
+          </MagneticButton>
+        </div>
+
+        <div className="rounded-lg border border-[#263754] bg-[#101C36] overflow-hidden">
+          <div
+            className="flex flex-wrap gap-1 px-4 py-3 border-b border-[#263754] bg-[#091326]/70"
+            role="tablist"
+            aria-label="Documentation topics"
+          >
+            {tabs.map((tab) => {
+              const Icon = tab.icon
+              const isSelected = tab.id === activeTab
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837] ${
+                    isSelected ? 'text-[#FFF9EF]' : 'text-[#A6A9B0] hover:text-[#F5EBD8]'
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="docs-tab-pill"
+                      transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0 rounded-md bg-[#263754] border border-[#E31837]/50"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <Icon size={14} className="relative z-10 text-[#E31837]" />
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              )
+            })}
+          </div>
+
           <div className="p-6 md:p-8">
             <AnimatePresence mode="wait">
               <motion.div
                 key={current.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.18 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.16 }}
                 className="grid lg:grid-cols-12 gap-6 items-start"
               >
                 <div className="lg:col-span-5 space-y-4">
-                  <h3 className="text-xl font-bold text-[#FFF9EF]">{current.title}</h3>
+                  <h3 className="text-lg font-bold text-[#FFF9EF]">{current.title}</h3>
                   <p className="text-sm text-[#A6A9B0] leading-relaxed">{current.summary}</p>
-                  <div className="flex flex-wrap gap-2 pt-2">
+                  <div className="flex flex-wrap gap-2 pt-1">
                     {current.envVars.map((tag) => (
                       <span
                         key={tag}
-                        className="px-3 py-1 rounded-md bg-[#091326] border border-[#263754] font-mono text-xs text-[#F5EBD8]"
+                        className="px-2.5 py-1 rounded bg-[#091326] border border-[#263754] font-mono text-xs text-[#F5EBD8]"
                       >
                         {tag}
                       </span>
@@ -123,7 +129,7 @@ export default function DocumentationSection({ onOpenDocs }) {
                   </div>
                 </div>
 
-                <div className="lg:col-span-7 rounded-xl border border-[#263754] bg-[#091326] p-5">
+                <div className="lg:col-span-7 rounded-md border border-[#263754] bg-[#091326] p-5">
                   <pre className="text-xs sm:text-sm font-mono text-[#F5EBD8] whitespace-pre-wrap break-words leading-relaxed">
                     {current.snippet}
                   </pre>

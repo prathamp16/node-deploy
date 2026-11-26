@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Code2, Play, Pause, ArrowDown, FileCode2, ShieldCheck, ChevronRight } from 'lucide-react'
+import { Code2, Play, Pause, FileCode2, ShieldCheck } from 'lucide-react'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import SectionHeader from './ui/SectionHeader'
 import {
   GitHubLogo,
   GitHubActionsLogo,
@@ -19,12 +18,12 @@ const stages = [
     label: 'Developer',
     sub: 'Local Workstation',
     icon: Code2,
-    artifact: 'Application code + Dockerfile + .dockerignore',
+    artifact: 'Application source + Dockerfile + .dockerignore',
     security: '.env stays strictly local and excluded from Git',
-    file: '.gitignore / .env.example',
+    file: '.gitignore',
     command: 'git add . && git commit -m "release: update service" && git push origin main',
     description:
-      'Changes to the Express API or React interface are validated locally using .env variables that never leave the workstation.',
+      'Changes to the Express API or React interface are tested locally with dotenv before pushing to main.',
   },
   {
     step: '02',
@@ -34,10 +33,10 @@ const stages = [
     icon: GitHubLogo,
     artifact: 'main branch commit SHA',
     security: 'Encrypted GitHub Actions Secrets vault',
-    file: 'Repository Settings → Secrets',
-    command: 'push -> refs/heads/main (triggers CI/CD workflow)',
+    file: 'Settings → Secrets',
+    command: 'push -> refs/heads/main (triggers deploy.yml)',
     description:
-      'Receives commits on main and stores GCP_HOST, GCP_USERNAME, GCP_SSH_KEY, APP_USERNAME, APP_PASSWORD, and SECRET_MESSAGE securely.',
+      'Stores repository source and encrypted deployment secrets (GCP_HOST, GCP_USERNAME, GCP_SSH_KEY, APP_USERNAME, APP_PASSWORD, SECRET_MESSAGE).',
   },
   {
     step: '03',
@@ -46,11 +45,11 @@ const stages = [
     sub: 'CI/CD Orchestrator',
     icon: GitHubActionsLogo,
     artifact: 'Build & Deploy workflow run',
-    security: 'Least-privilege GITHUB_TOKEN & masked secrets',
+    security: 'Least-privilege GITHUB_TOKEN & masked logs',
     file: '.github/workflows/deploy.yml',
     command: 'jobs: build -> needs: [build] -> deploy',
     description:
-      'Automated runner checks out the repository, authenticates with GHCR, sets up Docker Buildx caching, and orchestrates deployment.',
+      'Automated runner checks out code, authenticates with GHCR, enables Docker Buildx caching, and orchestrates the rollout.',
   },
   {
     step: '04',
@@ -72,11 +71,11 @@ const stages = [
     sub: 'Immutable Image Storage',
     icon: GhcrLogo,
     artifact: 'ghcr.io/<owner>/node-deploy:latest & :<sha>',
-    security: 'Signed package permissions scoped to workflow',
-    file: 'ghcr.io OCI Registry',
+    security: 'Scoped package write/read permissions',
+    file: 'ghcr.io',
     command: 'docker push ghcr.io/<owner>/node-deploy:latest',
     description:
-      'Stores versioned container artifacts tagged by commit SHA and latest for deterministic pulls and instant rollbacks.',
+      'Publishes versioned OCI container images tagged by commit SHA and latest for deterministic pulls and rollbacks.',
   },
   {
     step: '06',
@@ -89,7 +88,7 @@ const stages = [
     file: 'appleboy/ssh-action@v1',
     command: 'docker pull "$IMAGE_TAG" && docker run -d -p 3000:3000 ...',
     description:
-      'GitHub Actions connects via SSH private key to the GCP VM, pulls the fresh image, replaces the old container, and injects secrets at runtime.',
+      'Connects over SSH to the GCP VM, pulls the latest image, replaces the running container, and injects secrets via environment variables.',
   },
   {
     step: '07',
@@ -102,7 +101,7 @@ const stages = [
     file: 'server.js',
     command: 'GET / -> 200 OK | GET /secret -> Basic Auth | GET /health -> healthy',
     description:
-      'Serves the compiled React UI to browsers and exposes GET /, GET /secret, and GET /health cleanly from a single container.',
+      'Serves the compiled React UI to browsers and exposes GET /, GET /secret, and GET /health from one hardened container.',
     isFinal: true,
   },
 ]
@@ -116,7 +115,7 @@ export default function Architecture() {
     if (prefersReducedMotion || !autoPlay) return
     const timer = setInterval(() => {
       setSelectedIdx((prev) => (prev + 1) % stages.length)
-    }, 3200)
+    }, 3400)
     return () => clearInterval(timer)
   }, [autoPlay, prefersReducedMotion])
 
@@ -124,251 +123,198 @@ export default function Architecture() {
   const ActiveIcon = activeStage.icon
 
   return (
-    <section id="architecture" className="py-20 md:py-28 relative bg-[#101C36] border-y border-[#263754]">
+    <section id="architecture" className="py-20 md:py-28 bg-[#091326] border-t border-[#263754]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeader
-          index="02"
-          eyebrow="Architecture"
-          title="From Local Commit to Cloud Runtime"
-          subtitle="Interactive pipeline topology illustrating every build, registry, and deployment boundary."
-        />
-
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          {/* Left / Main Flow Column */}
-          <div className="lg:col-span-7">
-            <div className="flex items-center justify-between mb-4 px-1">
-              <span className="text-xs font-mono uppercase tracking-[0.16em] text-[#A6A9B0]">
-                Pipeline Execution Flow (7 Stages)
-              </span>
-              <button
-                type="button"
-                onClick={() => setAutoPlay((p) => !p)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#263754] bg-[#091326] text-xs font-mono text-[#F5EBD8] hover:border-[#E31837] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837]"
-              >
-                {autoPlay ? <Pause size={12} className="text-[#E31837]" /> : <Play size={12} className="text-[#24B47E]" />}
-                {autoPlay ? 'Pause Trace' : 'Auto Trace'}
-              </button>
+        {/* Left-Aligned Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="max-w-2xl">
+            <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#E31837] font-semibold mb-3">
+              02 — Infrastructure Topology
             </div>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#FFF9EF] mb-3">
+              Developer to Production Execution Flow
+            </h2>
+            <p className="text-sm sm:text-base text-[#A6A9B0] leading-relaxed">
+              Select any stage in the pipeline to inspect its build artifact, configuration file, and security boundary.
+            </p>
+          </div>
 
-            <div className="space-y-0">
-              {stages.map((stage, i) => {
-                const Icon = stage.icon
-                const isSelected = i === selectedIdx
-                const isLast = i === stages.length - 1
+          <button
+            type="button"
+            onClick={() => setAutoPlay((p) => !p)}
+            className="inline-flex self-start items-center gap-2 px-3.5 py-2 rounded-md border border-[#263754] bg-[#101C36] text-xs font-mono text-[#F5EBD8] hover:border-[#E31837] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837]"
+          >
+            {autoPlay ? <Pause size={13} className="text-[#E31837]" /> : <Play size={13} className="text-[#24B47E]" />}
+            {autoPlay ? 'Pause Trace' : 'Auto Trace'}
+          </button>
+        </div>
 
-                return (
-                  <div key={stage.id} className="flex flex-col items-stretch">
-                    <motion.button
+        {/* Unified Schematic Frame */}
+        <div className="rounded-lg border border-[#263754] bg-[#101C36] overflow-hidden grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#263754]">
+          {/* Left Pipeline Rail */}
+          <div className="lg:col-span-6 p-4 sm:p-6">
+            <div className="relative">
+              {/* Vertical SVG Bus Line */}
+              <svg
+                className="pointer-events-none absolute left-[27px] top-6 bottom-6 w-2 h-[calc(100%-3rem)]"
+                aria-hidden="true"
+              >
+                <line x1="4" y1="0" x2="4" y2="100%" stroke="#263754" strokeWidth="1.5" />
+                {!prefersReducedMotion && (
+                  <motion.line
+                    x1="4"
+                    y1="0"
+                    x2="4"
+                    y2="100%"
+                    stroke="#E31837"
+                    strokeWidth="1.5"
+                    strokeDasharray="6 10"
+                    animate={{ strokeDashoffset: [0, -32] }}
+                    transition={{ duration: 1.6, repeat: Infinity, ease: 'linear' }}
+                  />
+                )}
+              </svg>
+
+              <div className="space-y-2">
+                {stages.map((stage, i) => {
+                  const Icon = stage.icon
+                  const isSelected = i === selectedIdx
+                  return (
+                    <button
+                      key={stage.id}
                       type="button"
                       onClick={() => {
                         setAutoPlay(false)
                         setSelectedIdx(i)
                       }}
-                      initial={prefersReducedMotion ? false : { opacity: 0, x: -16 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{
-                        delay: i * 0.06,
-                        type: 'spring',
-                        stiffness: 120,
-                        damping: 22,
-                      }}
-                      className={`group relative w-full flex items-center justify-between gap-4 p-4 sm:px-5 sm:py-4 rounded-xl border text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837] ${
+                      className={`relative w-full flex items-center justify-between gap-3 px-3 py-3 rounded-md border text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E31837] ${
                         isSelected
-                          ? stage.isFinal
-                            ? 'bg-[#091326] border-[#24B47E]'
-                            : 'bg-[#091326] border-[#E31837]'
-                          : 'bg-[#091326]/65 border-[#263754] hover:border-[#F5EBD8]/40'
+                          ? 'bg-[#091326] border-[#E31837]'
+                          : 'bg-transparent border-transparent hover:bg-[#091326]/50 hover:border-[#263754]'
                       }`}
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <span
-                          className={`w-8 h-8 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${
+                          className={`relative z-10 w-8 h-8 rounded-md font-mono text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${
                             isSelected
                               ? stage.isFinal
                                 ? 'bg-[#24B47E] text-[#091326]'
                                 : 'bg-[#E31837] text-[#FFF9EF]'
-                              : 'bg-[#263754] text-[#F5EBD8]'
+                              : 'bg-[#091326] border border-[#263754] text-[#A6A9B0]'
                           }`}
                         >
                           {stage.step}
                         </span>
 
-                        <div
-                          className={`w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${
                             isSelected
                               ? stage.isFinal
-                                ? 'border-[#24B47E]/40 bg-[#24B47E]/10 text-[#24B47E]'
-                                : 'border-[#E31837]/40 bg-[#E31837]/10 text-[#E31837]'
-                              : 'border-[#263754] bg-[#101C36] text-[#F5EBD8]'
+                                ? 'text-[#24B47E]'
+                                : 'text-[#E31837]'
+                              : 'text-[#F5EBD8]'
                           }`}
-                        >
-                          <Icon className="w-5 h-5" />
-                        </div>
+                        />
 
                         <div className="min-w-0">
-                          <div className="font-semibold text-[#FFF9EF] text-sm sm:text-base truncate">
+                          <div className="text-sm font-semibold text-[#FFF9EF] truncate">
                             {stage.label}
                           </div>
                           <div className="text-xs text-[#A6A9B0] truncate">{stage.sub}</div>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="hidden sm:inline-block text-[11px] font-mono text-[#A6A9B0] px-2.5 py-1 rounded bg-[#101C36] border border-[#263754]">
-                          {stage.file}
-                        </span>
-                        <ChevronRight
-                          size={16}
-                          className={`transition-transform ${
-                            isSelected ? 'text-[#E31837] translate-x-0.5' : 'text-[#A6A9B0]'
-                          }`}
-                        />
-                      </div>
-                    </motion.button>
-
-                    {/* Animated Connector SVG with moving telemetry particle */}
-                    {!isLast && (
-                      <div className="flex items-center justify-center h-7 relative" aria-hidden="true">
-                        <svg width="24" height="28" viewBox="0 0 24 28" className="overflow-visible">
-                          <line
-                            x1="12"
-                            y1="0"
-                            x2="12"
-                            y2="28"
-                            stroke="#263754"
-                            strokeWidth="2"
-                          />
-                          <motion.line
-                            x1="12"
-                            y1="0"
-                            x2="12"
-                            y2="28"
-                            stroke={i < selectedIdx ? '#E31837' : '#263754'}
-                            strokeWidth="2"
-                            strokeDasharray="4 4"
-                            animate={
-                              prefersReducedMotion
-                                ? undefined
-                                : { strokeDashoffset: [0, -16] }
-                            }
-                            transition={{ duration: 1.1, repeat: Infinity, ease: 'linear' }}
-                          />
-                          {!prefersReducedMotion && (
-                            <motion.circle
-                              cx="12"
-                              r="3"
-                              fill={i === selectedIdx ? '#E31837' : '#F5EBD8'}
-                              animate={{ cy: [2, 26], opacity: [0, 1, 1, 0] }}
-                              transition={{
-                                duration: 1.2,
-                                delay: i * 0.15,
-                                repeat: Infinity,
-                                repeatDelay: 1.2,
-                                ease: 'easeInOut',
-                              }}
-                            />
-                          )}
-                        </svg>
-                        <ArrowDown size={11} className="sr-only" />
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
+                      <span className="hidden sm:inline-block text-[11px] font-mono text-[#A6A9B0] shrink-0">
+                        {stage.file}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
             </div>
           </div>
 
-          {/* Right: Interactive Stage Telemetry Inspector */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28">
-            <div className="rounded-2xl border border-[#263754] bg-[#091326] overflow-hidden">
-              <div className="flex items-center justify-between px-5 py-4 border-b border-[#263754] bg-[#101C36]/70">
-                <span className="text-xs font-mono uppercase tracking-[0.16em] text-[#A6A9B0]">
-                  Stage Inspector
-                </span>
-                <span className="px-2.5 py-0.5 rounded bg-[#E31837]/15 text-[#E31837] font-mono text-xs font-bold">
-                  STAGE {activeStage.step} / 07
-                </span>
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeStage.id}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
-                  transition={{ duration: 0.2 }}
-                  className="p-6 space-y-5"
-                >
+          {/* Right Stage Specification Panel */}
+          <div className="lg:col-span-6 p-6 sm:p-8 bg-[#091326]/50 flex flex-col justify-between">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeStage.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-6"
+              >
+                <div className="flex items-center justify-between border-b border-[#263754] pb-5">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-xl bg-[#101C36] border border-[#263754] flex items-center justify-center text-[#E31837]">
-                      <ActiveIcon className="w-6 h-6" />
+                    <div className="w-10 h-10 rounded-md bg-[#101C36] border border-[#263754] flex items-center justify-center text-[#E31837]">
+                      <ActiveIcon className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-xl font-bold text-[#FFF9EF]">{activeStage.label}</h3>
+                      <h3 className="text-lg font-bold text-[#FFF9EF]">{activeStage.label}</h3>
                       <p className="text-xs font-mono text-[#A6A9B0]">{activeStage.sub}</p>
                     </div>
                   </div>
+                  <span className="font-mono text-xs text-[#E31837] font-semibold">
+                    {activeStage.step} / 07
+                  </span>
+                </div>
 
-                  <p className="text-sm text-[#F5EBD8]/90 leading-relaxed">
-                    {activeStage.description}
-                  </p>
+                <p className="text-sm text-[#F5EBD8]/90 leading-relaxed">
+                  {activeStage.description}
+                </p>
 
-                  <div className="space-y-3 pt-2">
-                    <div className="p-3.5 rounded-xl bg-[#101C36] border border-[#263754]">
-                      <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#A6A9B0] mb-1">
-                        <FileCode2 size={13} className="text-[#E31837]" />
-                        Output Artifact
-                      </div>
-                      <div className="text-sm font-medium text-[#FFF9EF]">
-                        {activeStage.artifact}
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-[#101C36] border border-[#263754]">
-                      <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#A6A9B0] mb-1">
-                        <ShieldCheck size={13} className="text-[#24B47E]" />
-                        Security Boundary
-                      </div>
-                      <div className="text-sm font-medium text-[#F5EBD8]">
-                        {activeStage.security}
-                      </div>
-                    </div>
+                <dl className="grid sm:grid-cols-2 gap-4">
+                  <div className="p-3.5 rounded-md bg-[#101C36] border border-[#263754]">
+                    <dt className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#A6A9B0] mb-1">
+                      <FileCode2 size={12} className="text-[#E31837]" />
+                      Artifact
+                    </dt>
+                    <dd className="text-xs sm:text-sm font-medium text-[#FFF9EF]">
+                      {activeStage.artifact}
+                    </dd>
                   </div>
 
-                  <div className="rounded-xl bg-[#091326] border border-[#263754] p-4">
-                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#A6A9B0] mb-2">
-                      Execution Signature
-                    </div>
-                    <pre className="text-xs font-mono text-[#24B47E] whitespace-pre-wrap break-all leading-relaxed">
-                      {activeStage.command}
-                    </pre>
+                  <div className="p-3.5 rounded-md bg-[#101C36] border border-[#263754]">
+                    <dt className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#A6A9B0] mb-1">
+                      <ShieldCheck size={12} className="text-[#24B47E]" />
+                      Security Boundary
+                    </dt>
+                    <dd className="text-xs sm:text-sm font-medium text-[#F5EBD8]">
+                      {activeStage.security}
+                    </dd>
                   </div>
+                </dl>
 
-                  {/* Quick Step Dots */}
-                  <div className="flex items-center justify-between pt-2 border-t border-[#263754]">
-                    <span className="text-xs text-[#A6A9B0]">Select any node to inspect</span>
-                    <div className="flex items-center gap-1.5">
-                      {stages.map((s, idx) => (
-                        <button
-                          key={s.id}
-                          type="button"
-                          onClick={() => {
-                            setAutoPlay(false)
-                            setSelectedIdx(idx)
-                          }}
-                          aria-label={`Inspect stage ${s.step}: ${s.label}`}
-                          className={`h-2 rounded-full transition-all ${
-                            idx === selectedIdx
-                              ? 'w-5 bg-[#E31837]'
-                              : 'w-2 bg-[#263754] hover:bg-[#A6A9B0]'
-                          }`}
-                        />
-                      ))}
-                    </div>
+                <div className="rounded-md bg-[#091326] border border-[#263754] p-4">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#A6A9B0] mb-2">
+                    Execution Signature
                   </div>
-                </motion.div>
-              </AnimatePresence>
+                  <pre className="text-xs font-mono text-[#24B47E] whitespace-pre-wrap break-all leading-relaxed">
+                    {activeStage.command}
+                  </pre>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="flex items-center justify-between pt-6 mt-6 border-t border-[#263754]">
+              <span className="text-xs font-mono text-[#A6A9B0]">Stage Selector</span>
+              <div className="flex items-center gap-1.5">
+                {stages.map((s, idx) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => {
+                      setAutoPlay(false)
+                      setSelectedIdx(idx)
+                    }}
+                    aria-label={`Inspect stage ${s.step}: ${s.label}`}
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                      idx === selectedIdx ? 'w-6 bg-[#E31837]' : 'w-2 bg-[#263754] hover:bg-[#A6A9B0]'
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>
