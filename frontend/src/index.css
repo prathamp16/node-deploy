@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  --navy: #101C36;
+  --cream: #F5EBD8;
+  --ferrari: #E31837;
+  --deep-navy: #091326;
+  --light-cream: #FFF9EF;
+  --muted-navy: #263754;
+  --soft-grey: #A6A9B0;
+  --success: #24B47E;
+}
+
+@theme {
+  --color-navy: #101C36;
+  --color-cream: #F5EBD8;
+  --color-ferrari: #E31837;
+  --color-deep-navy: #091326;
+  --color-light-cream: #FFF9EF;
+  --color-muted-navy: #263754;
+  --color-soft-grey: #A6A9B0;
+  --color-success: #24B47E;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--deep-navy);
+  color: var(--cream);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+  overflow-x: hidden;
+}
+
+code, pre, .font-mono {
+  font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Custom precision scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--deep-navy);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--muted-navy);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ferrari);
+}
+
+/* Selection colors */
+::selection {
+  background-color: var(--ferrari);
+  color: var(--light-cream);
+}
+
+::-moz-selection {
+  background-color: var(--ferrari);
+  color: var(--light-cream);
+}
